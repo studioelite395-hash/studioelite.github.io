@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Studio Élite</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --text:#1a1a1a; --muted:#6b6b6b; --border:#e5e5e5;
+      --surface:#f5f5f5; --white:#ffffff;
+      --green:#27500A; --green-bg:#EAF3DE; --green-mid:#639922;
+      --amber:#633806; --amber-bg:#FAEEDA; --amber-mid:#BA7517;
+      --red:#791F1F; --red-bg:#FCEBEB; --red-mid:#E24B4A;
+      --blue:#0C447C; --blue-bg:#E6F1FB; --blue-mid:#378ADD;
+      --purple:#3C3489; --purple-bg:#EEEDFE; --purple-mid:#7F77DD;
+      --coral:#712B13; --coral-bg:#FAECE7; --coral-mid:#D85A30;
+      --radius:12px;
+    }
+    @media(prefers-color-scheme:dark){
+      :root{
+        --text:#f0f0f0; --muted:#9a9a9a; --border:#2e2e2e;
+        --surface:#1e1e1e; --white:#141414;
+        --green:#97C459; --green-bg:#173404; --green-mid:#639922;
+        --amber:#FAC775; --amber-bg:#412402; --amber-mid:#BA7517;
+        --red:#F09595; --red-bg:#501313; --red-mid:#E24B4A;
+        --blue:#85B7EB; --blue-bg:#042C53; --blue-mid:#378ADD;
+        --purple:#AFA9EC; --purple-bg:#26215C; --purple-mid:#7F77DD;
+        --coral:#F0997B; --coral-bg:#4A1B0C; --coral-mid:#D85A30;
+      }
+    }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; color:var(--text); background:var(--surface); line-height:1.5; }
+    a { text-decoration:none; color:inherit; }
+    button { font-family:inherit; cursor:pointer; }
+
+    /* ── LOGIN ── */
+    #login-screen {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background:var(--white);
+    }
+    .login-card {
+      width:100%; max-width:360px; padding:40px 36px;
+      border:1px solid var(--border); border-radius:var(--radius);
+      background:var(--white);
+    }
+    .login-logo { font-size:20px; font-weight:600; margin-bottom:6px; }
+    .login-sub  { font-size:13px; color:var(--muted); margin-bottom:32px; }
+    .login-field { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .login-field label { font-size:13px; color:var(--muted); }
+    .login-field input {
+      padding:11px 13px; font-size:14px;
+      border:1px solid var(--border); border-radius:8px;
+      background:var(--white); color:var(--text);
+      font-family:inherit; outline:none; transition:border-color .15s;
+    }
+    .login-field input:focus { border-color:var(--muted); }
+    .login-btn {
+      width:100%; padding:13px; font-size:14px; font-weight:500;
+      background:var(--text); color:var(--white);
+      border:none; border-radius:8px; transition:opacity .15s; margin-top:4px;
+    }
+    .login-btn:hover { opacity:.82; }
+    .login-error {
+      font-size:13px; color:var(--red); background:var(--red-bg);
+      border:1px solid var(--red-mid); border-radius:8px;
+      padding:10px 14px; margin-top:14px; display:none;
+    }
+    .login-hint { font-size:12px; color:var(--muted); margin-top:16px; text-align:center; }
+
+    /* ── ADMIN APP ── */
+    #admin-app { display:none; }
+
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 28px; background:var(--white);
+      border-bottom:1px solid var(--border);
+      position:sticky; top:0; z-index:100;
+    }
+    .topbar-left { display:flex; align-items:center; gap:14px; }
+    .logo { font-size:16px; font-weight:600; }
+    .admin-badge {
+      font-size:11px; padding:2px 9px; border-radius:10px;
+      background:var(--surface); color:var(--muted);
+      border:1px solid var(--border);
+    }
+    .topbar-right { display:flex; align-items:center; gap:10px; }
+    .icon-btn {
+      width:32px; height:32px; border:1px solid var(--border);
+      border-radius:8px; background:transparent; display:flex;
+      align-items:center; justify-content:center;
+      color:var(--muted); transition:background .15s;
+    }
+    .icon-btn:hover { background:var(--surface); }
+    .icon-btn svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+    .logout-btn {
+      font-size:13px; padding:6px 14px;
+      border:1px solid var(--border); border-radius:8px;
+      background:transparent; color:var(--muted); transition:all .15s;
+    }
+    .logout-btn:hover { color:var(--text); border-color:var(--muted); }
+
+    .nav-tabs {
+      display:flex; background:var(--white);
+      border-bottom:1px solid var(--border); padding:0 28px;
+      overflow-x:auto;
+    }
+    .tab {
+      padding:12px 16px; font-size:13px; color:var(--muted);
+      border-bottom:2px solid transparent; white-space:nowrap;
+      transition:all .15s; background:none; border-left:none; border-right:none; border-top:none;
+    }
+    .tab:hover { color:var(--text); }
+    .tab.active { color:var(--text); border-bottom-color:var(--text); font-weight:500; }
+
+    .page { display:none; padding:28px; }
+    .page.active { display:block; }
+
+    /* ── METRICS ── */
+    .metrics {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px; margin-bottom:24px;
+    }
+    .metric {
+      background:var(--white); border:1px solid var(--border);
+      border-radius:var(--radius); padding:18px 20px;
+    }
+    .metric-label { font-size:12px; color:var(--muted); margin-bottom:8px; }
+    .metric-val   { font-size:28px; font-weight:600; line-height:1; }
+    .metric-sub   { font-size:12px; margin-top:6px; }
+    .up   { color:var(--green-mid); }
+    .warn { color:var(--amber-mid); }
+    .down { color:var(--red-mid); }
+
+    /* ── CARDS ── */
+    .card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+    .card-head {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 20px; border-bottom:1px solid var(--border);
+    }
+    .card-title { font-size:14px; font-weight:500; }
+    .card-action {
+      font-size:12px; padding:5px 12px;
+      border:1px solid var(--border); border-radius:6px;
+      background:transparent; color:var(--muted); transition:all .15s;
+    }
+    .card-action:hover { color:var(--text); border-color:var(--muted); }
+
+    /* ── TWO COL ── */
+    .two-col { display:grid; grid-template-columns:1fr 320px; gap:20px; align-items:start; }
+
+    /* ── FILTERS ── */
+    .filters {
+      display:flex; gap:8px; padding:14px 20px;
+      border-bottom:1px solid var(--border); flex-wrap:wrap;
+    }
+    .fpill {
+      font-size:12px; padding:4px 13px; border-radius:20px;
+      border:1px solid var(--border); background:transparent;
+      color:var(--muted); transition:all .15s;
+    }
+    .fpill:hover { color:var(--text); border-color:var(--muted); }
+    .fpill.active { background:var(--text); color:var(--white); border-color:var(--text); }
+
+    /* ── RDV LIST ── */
+    .rdv-item {
+      display:flex; align-items:center; gap:12px;
+      padding:13px 20px; border-bottom:1px solid var(--border);
+      transition:background .15s;
+    }
+    .rdv-item:last-child { border-bottom:none; }
+    .rdv-item:hover { background:var(--surface); }
+    .rdv-time { font-size:12px; color:var(--muted); min-width:44px; font-weight:500; }
+    .rdv-av {
+      width:34px; height:34px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:500; flex-shrink:0;
+    }
+    .rdv-info { flex:1; min-width:0; }
+    .rdv-name { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rdv-svc  { font-size:12px; color:var(--muted); }
+    .rdv-pro  { font-size:11px; color:var(--muted); min-width:64px; text-align:right; }
+    .badge {
+      font-size:11px; padding:2px 9px; border-radius:10px; white-space:nowrap; flex-shrink:0;
+    }
+    .b-confirmed { background:var(--green-bg);  color:var(--green); }
+    .b-pending   { background:var(--amber-bg);  color:var(--amber); }
+    .b-cancelled { background:var(--red-bg);    color:var(--red); }
+    .b-done      { background:var(--surface);   color:var(--muted); border:1px solid var(--border); }
+    .act-btn {
+      width:28px; height:28px; border:1px solid var(--border);
+      border-radius:6px; background:transparent; display:flex;
+      align-items:center; justify-content:center;
+      color:var(--muted); transition:all .15s; flex-shrink:0;
+    }
+    .act-btn:hover { background:var(--surface); color:var(--text); }
+    .act-btn svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+    .act-btn.del:hover { color:var(--red-mid); border-color:var(--red-mid); }
+
+    /* ── RAPPELS ── */
+    .rappel-item {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 20px; border-bottom:1px solid var(--border);
+    }
+    .rappel-item:last-child { border-bottom:none; }
+    .rdot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .rappel-info { flex:1; }
+    .rappel-name   { font-size:13px; font-weight:500; }
+    .rappel-detail { font-size:12px; color:var(--muted); }
+    .rappel-time   { font-size:11px; color:var(--muted); white-space:nowrap; }
+    .send-btn {
+      font-size:11px; padding:3px 10px;
+      border:1px solid var(--border); border-radius:6px;
+      background:transparent; color:var(--muted); transition:all .15s; white-space:nowrap;
+    }
+    .send-btn:hover { border-color:var(--green-mid); color:var(--green); }
+    .sent-lbl { font-size:11px; color:var(--green-mid); }
+
+    /* ── DISPO ── */
+    .dispo-item { margin-bottom:16px; }
+    .dispo-item:last-child { margin-bottom:0; }
+    .dispo-row { display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; }
+    .bar-track { height:8px; background:var(--surface); border-radius:4px; overflow:hidden; }
+    .bar-fill  { height:100%; border-radius:4px; transition:width .4s; }
+
+    /* ── PLANNING ── */
+    .planning-header {
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;
+    }
+    .week-nav { display:flex; align-items:center; gap:10px; }
+    .week-label { font-size:14px; font-weight:500; }
+    .wnav-btn {
+      width:28px; height:28px; border:1px solid var(--border);
+      border-radius:6px; background:transparent;
+      display:flex; align-items:center; justify-content:center; transition:background .15s;
+    }
+    .wnav-btn:hover { background:var(--surface); }
+    .wnav-btn svg { width:13px; height:13px; stroke:var(--text); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+    .planning-grid { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+    .plan-cols { display:grid; grid-template-columns:64px repeat(3,1fr); }
+    .plan-head {
+      padding:10px 8px; text-align:center;
+      border-bottom:1px solid var(--border); font-size:12px;
+    }
+    .plan-head.pro { font-weight:500; }
+    .plan-row { display:grid; grid-template-columns:64px repeat(3,1fr); border-bottom:1px solid var(--border); }
+    .plan-row:last-child { border-bottom:none; }
+    .plan-time {
+      padding:8px; font-size:11px; color:var(--muted);
+      text-align:right; padding-right:10px;
+      border-right:1px solid var(--border);
+      display:flex; align-items:center; justify-content:flex-end;
+    }
+    .plan-cell {
+      padding:4px; border-right:1px solid var(--border);
+      min-height:44px; display:flex; align-items:stretch;
+    }
+    .plan-cell:last-child { border-right:none; }
+    .appt {
+      border-radius:6px; padding:4px 8px; font-size:11px;
+      flex:1; display:flex; flex-direction:column; justify-content:center;
+      cursor:pointer; transition:opacity .15s;
+    }
+    .appt:hover { opacity:.85; }
+    .appt-client { font-weight:500; }
+    .appt-svc    { opacity:.8; }
+
+    /* ── STATS ── */
+    .stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .stat-card {
+      background:var(--white); border:1px solid var(--border);
+      border-radius:var(--radius); padding:20px;
+    }
+    .stat-title { font-size:12px; color:var(--muted); margin-bottom:16px; letter-spacing:.4px; text-transform:uppercase; }
+    .bar-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .bar-lbl { font-size:12px; min-width:72px; }
+    .bar-val { font-size:12px; color:var(--muted); min-width:32px; text-align:right; }
+
+    /* ── CLIENTES ── */
+    .cliente-item {
+      display:flex; align-items:center; gap:12px;
+      padding:13px 20px; border-bottom:1px solid var(--border);
+      transition:background .15s;
+    }
+    .cliente-item:last-child { border-bottom:none; }
+    .cliente-item:hover { background:var(--surface); }
+    .cl-av {
+      width:36px; height:36px; border-radius:50%;
+      background:var(--surface); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:500; color:var(--muted); flex-shrink:0;
+    }
+    .cl-info { flex:1; }
+    .cl-name  { font-size:13px; font-weight:500; }
+    .cl-meta  { font-size:12px; color:var(--muted); }
+    .cl-rdvs  { font-size:12px; color:var(--muted); min-width:60px; text-align:right; }
+    .cl-total { font-size:13px; font-weight:500; min-width:52px; text-align:right; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px){
+      .metrics { grid-template-columns:repeat(2,1fr); }
+      .two-col { grid-template-columns:1fr; }
+      .stats-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:600px){
+      .topbar { padding:12px 16px; }
+      .page { padding:16px; }
+      .metrics { grid-template-columns:repeat(2,1fr); gap:8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Studio Élite</div>
+    <div class="login-sub">Espace administration — accès restreint</div>
+    <div class="login-field">
+      <label>Identifiant</label>
+      <input type="text" id="l-user" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Mot de passe</label>
+      <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Se connecter</button>
+    <div class="login-error" id="login-error">Identifiant ou mot de passe incorrect.</div>
+    <div class="login-hint">
+      Identifiant par défaut : <strong>admin</strong><br>
+      Mot de passe par défaut : <strong>studioelite2024</strong><br>
+      <span style="font-size:11px">(À changer dans le code — ligne CREDENTIALS)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN APP ══════════════ -->
+<div id="admin-app">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="logo">Studio Élite</span>
+      <span class="admin-badge">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" title="Notifications">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <a href="index.html" class="icon-btn" title="Voir le site">
+        <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+      <button class="logout-btn" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab active" onclick="showPage('overview',this)">Vue d'ensemble</button>
+    <button class="tab" onclick="showPage('planning',this)">Planning</button>
+    <button class="tab" onclick="showPage('rdvs',this)">Tous les RDV</button>
+    <button class="tab" onclick="showPage('rappels',this)">Rappels</button>
+    <button class="tab" onclick="showPage('clientes',this)">Clientes</button>
+    <button class="tab" onclick="showPage('stats',this)">Statistiques</button>
+  </div>
+
+  <!-- ── VUE D'ENSEMBLE ── -->
+  <div id="page-overview" class="page active">
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">RDV aujourd'hui</div>
+        <div class="metric-val">8</div>
+        <div class="metric-sub up">+2 vs hier</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Revenus ce mois</div>
+        <div class="metric-val">2 340 $</div>
+        <div class="metric-sub up">+18% vs mois dernier</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Taux d'occupation</div>
+        <div class="metric-val">74%</div>
+        <div class="metric-sub warn">Objectif : 85%</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Nouvelles clientes</div>
+        <div class="metric-val">12</div>
+        <div class="metric-sub up">ce mois-ci</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">RDV d'aujourd'hui</span>
+            <button class="card-action" onclick="showPage('rdvs',document.querySelectorAll('.tab')[2])">Voir tous →</button>
+          </div>
+          <div class="filters" id="ov-filters">
+            <button class="fpill active" onclick="filterOv('all',this)">Tous (8)</button>
+            <button class="fpill" onclick="filterOv('confirmed',this)">Confirmés</button>
+            <button class="fpill" onclick="filterOv('pending',this)">En attente</button>
+            <button class="fpill" onclick="filterOv('done',this)">Terminés</button>
+          </div>
+          <div id="ov-rdv-list"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Rappels à envoyer</span>
+            <button class="card-action" onclick="sendAllRappels()">Envoyer tous</button>
+          </div>
+          <div id="ov-rappels"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Disponibilité équipe</span></div>
+          <div style="padding:18px 20px" id="ov-dispo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PLANNING ── -->
+  <div id="page-planning" class="page">
+    <div class="planning-header">
+      <div class="week-nav">
+        <button class="wnav-btn" onclick="changeWeek(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="week-label" id="week-label">7 – 13 avril 2026</span>
+        <button class="wnav-btn" onclick="changeWeek(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+      <button class="card-action">Modifier les disponibilités</button>
+    </div>
+    <div class="planning-grid">
+      <div class="plan-cols">
+        <div class="plan-head"></div>
+        <div class="plan-head pro" style="background:var(--purple-bg);color:var(--purple)">Amina K.</div>
+        <div class="plan-head pro" style="background:var(--coral-bg);color:var(--coral)">Léa D.</div>
+        <div class="plan-head pro" style="background:var(--blue-bg);color:var(--blue)">Sophie M.</div>
+      </div>
+      <div id="plan-rows"></div>
+    </div>
+  </div>
+
+  <!-- ── TOUS LES RDV ── -->
+  <div id="page-rdvs" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:500">Tous les rendez-vous</div>
+      <button class="card-action">Exporter</button>
+    </div>
+    <div class="card">
+      <div class="filters" id="rdv-filters">
+        <button class="fpill active" onclick="filterRdv('all',this)">Tous</button>
+        <button class="fpill" onclick="filterRdv('confirmed',this)">Confirmés</button>
+        <button class="fpill" onclick="filterRdv('pending',this)">En attente</button>
+        <button class="fpill" onclick="filterRdv('done',this)">Terminés</button>
+        <button class="fpill" onclick="filterRdv('cancelled',this)">Annulés</button>
+      </div>
+      <div id="rdv-list-full"></div>
+    </div>
+  </div>
+
+  <!-- ── RAPPELS ── -->
+  <div id="page-rappels" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:500">Rappels à envoyer</div>
+      <button class="card-action" onclick="sendAllRappels()">Envoyer tous</button>
+    </div>
+    <div class="card"><div id="rappels-full"></div></div>
+  </div>
+
+  <!-- ── CLIENTES ── -->
+  <div id="page-clientes" class="page">
+    <div style="font-size:15px;font-weight:500;margin-bottom:16px">Base clientes</div>
+    <div class="card"><div id="clientes-list"></div></div>
+  </div>
+
+  <!-- ── STATS ── -->
+  <div id="page-stats" class="page">
+    <div style="font-size:15px;font-weight:500;margin-bottom:16px">Statistiques — avril 2026</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">Services les plus réservés</div>
+        <div class="bar-row"><span class="bar-lbl">Manucure</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:78%;background:var(--purple-mid)"></div></div><span class="bar-val">78%</span></div>
+        <div class="bar-row"><span class="bar-lbl">Soin visage</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:55%;background:var(--blue-mid)"></div></div><span class="bar-val">55%</span></div>
+        <div class="bar-row"><span class="bar-lbl">Épilation</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:34%;background:var(--coral-mid)"></div></div><span class="bar-val">34%</span></div>
+        <div class="bar-row"><span class="bar-lbl">Nail art</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:21%;background:var(--amber-mid)"></div></div><span class="bar-val">21%</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">RDV par prestataire</div>
+        <div class="bar-row"><span class="bar-lbl">Amina K.</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:82%;background:var(--purple-mid)"></div></div><span class="bar-val">41</span></div>
+        <div class="bar-row"><span class="bar-lbl">Léa D.</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:64%;background:var(--coral-mid)"></div></div><span class="bar-val">32</span></div>
+        <div class="bar-row"><span class="bar-lbl">Sophie M.</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:50%;background:var(--blue-mid)"></div></div><span class="bar-val">25</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Taux d'annulation</div>
+        <div style="font-size:36px;font-weight:600;margin-bottom:6px">6%</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Moyenne secteur : 12% — tu fais mieux</div>
+        <div class="bar-row"><span class="bar-lbl">Annulées</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:6%;background:var(--red-mid)"></div></div><span class="bar-val">6%</span></div>
+        <div class="bar-row"><span class="bar-lbl">Honorées</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:94%;background:var(--green-mid)"></div></div><span class="bar-val">94%</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Satisfaction clientes</div>
+        <div style="font-size:36px;font-weight:600;margin-bottom:6px">4.9 / 5</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Basé sur 38 avis ce mois</div>
+        <div class="bar-row"><span class="bar-lbl">5 étoiles</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:87%;background:var(--amber-mid)"></div></div><span class="bar-val">87%</span></div>
+        <div class="bar-row"><span class="bar-lbl">4 étoiles</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:11%;background:var(--amber-mid);opacity:.5"></div></div><span class="bar-val">11%</span></div>
+        <div class="bar-row"><span class="bar-lbl">3 et -</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:2%;background:var(--red-mid)"></div></div><span class="bar-val">2%</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ══ CREDENTIALS — CHANGE ICI ══
+  // Pour changer le mot de passe : modifie les valeurs ci-dessous
+  const CREDENTIALS = { user: 'admin', pass: 'studioelite2024' };
+
+  function doLogin() {
+    const u = document.getElementById('l-user').value.trim();
+    const p = document.getElementById('l-pass').value;
+    const err = document.getElementById('login-error');
+    if (u === CREDENTIALS.user && p === CREDENTIALS.pass) {
+      sessionStorage.setItem('se_admin', '1');
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-app').style.display = 'block';
+      initApp();
+    } else {
+      err.style.display = 'block';
+      document.getElementById('l-pass').value = '';
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem('se_admin');
+    document.getElementById('admin-app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('l-user').value = '';
+    document.getElementById('l-pass').value = '';
+    document.getElementById('login-error').style.display = 'none';
+  }
+
+  // Auto-login si session active
+  if (sessionStorage.getItem('se_admin') === '1') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'block';
+  }
+
+  // ══ DATA ══
+  const RDV = [
+    {time:'09:00',name:'Sarah M.',svc:'Manucure — nail art',pro:'Amina K.',status:'done',color:'purple'},
+    {time:'10:00',name:'Inès B.',svc:'Soin du visage',pro:'Sophie M.',status:'done',color:'blue'},
+    {time:'11:00',name:'Fatou D.',svc:'Pédicure seule',pro:'Léa D.',status:'confirmed',color:'coral'},
+    {time:'13:00',name:'Camille R.',svc:'Épilation jambes',pro:'Léa D.',status:'confirmed',color:'coral'},
+    {time:'14:00',name:'Yasmine A.',svc:'Duo mains + pieds',pro:'Amina K.',status:'pending',color:'purple'},
+    {time:'15:00',name:'Marie-Lou T.',svc:'Manucure seule',pro:'Amina K.',status:'confirmed',color:'purple'},
+    {time:'16:00',name:'Nadia K.',svc:'Soin du visage',pro:'Sophie M.',status:'confirmed',color:'blue'},
+    {time:'17:00',name:'Chiara B.',svc:'Épilation visage',pro:'Léa D.',status:'pending',color:'coral'},
+  ];
+
+  const RAPPELS = [
+    {name:'Fatou D.',detail:'Pédicure — auj. 11:00',time:'Dans 1h',sent:false},
+    {name:'Camille R.',detail:'Épilation — auj. 13:00',time:'Dans 3h',sent:false},
+    {name:'Yasmine A.',detail:'Duo mains+pieds — auj. 14:00',time:'Dans 4h',sent:false},
+    {name:'Marie-Lou T.',detail:'Manucure — auj. 15:00',time:'Dans 5h',sent:true},
+    {name:'Nadia K.',detail:'Soin visage — auj. 16:00',time:'Dans 6h',sent:false},
+  ];
+
+  const CLIENTES = [
+    {name:'Sarah M.',meta:'sarah.m@email.com · +1 514 111 0001',rdvs:'12 RDV',total:'540 $'},
+    {name:'Inès B.',meta:'ines.b@email.com · +1 514 111 0002',rdvs:'8 RDV',total:'680 $'},
+    {name:'Fatou D.',meta:'fatou.d@email.com · +1 514 111 0003',rdvs:'6 RDV',total:'360 $'},
+    {name:'Camille R.',meta:'camille.r@email.com · +1 514 111 0004',rdvs:'5 RDV',total:'150 $'},
+    {name:'Yasmine A.',meta:'yasmine.a@email.com · +1 514 111 0005',rdvs:'4 RDV',total:'380 $'},
+    {name:'Marie-Lou T.',meta:'marielou.t@email.com · +1 514 111 0006',rdvs:'9 RDV',total:'405 $'},
+    {name:'Nadia K.',meta:'nadia.k@email.com · +1 514 111 0007',rdvs:'3 RDV',total:'195 $'},
+    {name:'Chiara B.',meta:'chiara.b@email.com · +1 514 111 0008',rdvs:'7 RDV',total:'210 $'},
+  ];
+
+  const PLANNING_DATA = {
+    'Amina K.':{color:'purple',bg:'var(--purple-bg)',fg:'var(--purple)',
+      slots:{'09:00':null,'10:00':null,'11:00':{c:'Sarah M.',s:'Nail art'},'13:00':null,'14:00':{c:'Yasmine A.',s:'Duo'},'15:00':{c:'Marie-Lou',s:'Manucure'},'16:00':null,'17:00':null}},
+    'Léa D.':{color:'coral',bg:'var(--coral-bg)',fg:'var(--coral)',
+      slots:{'09:00':null,'10:00':null,'11:00':{c:'Fatou D.',s:'Pédicure'},'13:00':{c:'Camille R.',s:'Épilation'},'14:00':null,'15:00':null,'16:00':null,'17:00':{c:'Chiara B.',s:'Épil. visage'}}},
+    'Sophie M.':{color:'blue',bg:'var(--blue-bg)',fg:'var(--blue)',
+      slots:{'09:00':null,'10:00':{c:'Inès B.',s:'Soin visage'},'11:00':null,'13:00':null,'14:00':null,'15:00':null,'16:00':{c:'Nadia K.',s:'Soin visage'},'17:00':null}},
+  };
+
+  const STATUS = {
+    confirmed:{label:'Confirmé',cls:'b-confirmed'},
+    pending:{label:'En attente',cls:'b-pending'},
+    cancelled:{label:'Annulé',cls:'b-cancelled'},
+    done:{label:'Terminé',cls:'b-done'},
+  };
+
+  const COLORS = {
+    purple:{bg:'var(--purple-bg)',fg:'var(--purple)'},
+    coral:{bg:'var(--coral-bg)',fg:'var(--coral)'},
+    blue:{bg:'var(--blue-bg)',fg:'var(--blue)'},
+  };
+
+  function initials(name){ return name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(); }
+
+  function rdvItemHTML(r, idx) {
+    const s = STATUS[r.status] || STATUS.confirmed;
+    const c = COLORS[r.color] || {bg:'var(--surface)',fg:'var(--muted)'};
+    return `<div class="rdv-item" data-status="${r.status}">
+      <span class="rdv-time">${r.time}</span>
+      <div class="rdv-av" style="background:${c.bg};color:${c.fg}">${initials(r.name)}</div>
+      <div class="rdv-info">
+        <div class="rdv-name">${r.name}</div>
+        <div class="rdv-svc">${r.svc}</div>
+      </div>
+      <span class="rdv-pro">${r.pro}</span>
+      <span class="badge ${s.cls}">${s.label}</span>
+      <div style="display:flex;gap:6px">
+        <button class="act-btn" title="Envoyer un rappel" onclick="alertRappel('${r.name}')">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </button>
+        <button class="act-btn del" title="Annuler le RDV" onclick="cancelRdv(${idx})">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }
+
+  function renderRdvList(id, data) {
+    document.getElementById(id).innerHTML = data.map((r,i) => rdvItemHTML(r,i)).join('');
+  }
+
+  function filterOv(f, el) {
+    document.querySelectorAll('#ov-filters .fpill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    const filtered = f==='all' ? RDV : RDV.filter(r=>r.status===f);
+    renderRdvList('ov-rdv-list', filtered);
+  }
+
+  function filterRdv(f, el) {
+    document.querySelectorAll('#rdv-filters .fpill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    const filtered = f==='all' ? RDV : RDV.filter(r=>r.status===f);
+    renderRdvList('rdv-list-full', filtered);
+  }
+
+  function renderRappels(id, limit) {
+    const data = limit ? RAPPELS.slice(0, limit) : RAPPELS;
+    document.getElementById(id).innerHTML = data.map((r,i) => `
+      <div class="rappel-item" id="r-${id}-${i}">
+        <div class="rdot" style="background:${r.sent?'var(--green-mid)':'var(--amber-mid)'}"></div>
+        <div class="rappel-info">
+          <div class="rappel-name">${r.name}</div>
+          <div class="rappel-detail">${r.detail}</div>
+        </div>
+        <span class="rappel-time">${r.time}</span>
+        ${r.sent
+          ? `<span class="sent-lbl">Envoyé ✓</span>`
+          : `<button class="send-btn" onclick="sendRappel(${i},'${id}')">Envoyer</button>`}
+      </div>`).join('');
+  }
+
+  function sendRappel(idx, listId) {
+    RAPPELS[idx].sent = true;
+    renderRappels('ov-rappels', 4);
+    renderRappels('rappels-full', null);
+  }
+
+  function sendAllRappels() {
+    RAPPELS.forEach(r => r.sent = true);
+    renderRappels('ov-rappels', 4);
+    renderRappels('rappels-full', null);
+  }
+
+  function renderDispo() {
+    const pros = [
+      {name:'Amina K.',rdvs:4,max:6,color:'purple'},
+      {name:'Léa D.',rdvs:3,max:6,color:'coral'},
+      {name:'Sophie M.',rdvs:2,max:6,color:'blue'},
+    ];
+    document.getElementById('ov-dispo').innerHTML = pros.map(p => {
+      const pct = Math.round(p.rdvs/p.max*100);
+      const c = COLORS[p.color];
+      return `<div class="dispo-item">
+        <div class="dispo-row">
+          <span style="font-size:13px;font-weight:500">${p.name}</span>
+          <span style="font-size:12px;color:var(--muted)">${p.rdvs}/${p.max} RDV</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${c.fg}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderPlanning() {
+    const times = ['09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00'];
+    const pros = Object.keys(PLANNING_DATA);
+    document.getElementById('plan-rows').innerHTML = times.map(t => `
+      <div class="plan-row">
+        <div class="plan-time">${t}</div>
+        ${pros.map(pro => {
+          const d = PLANNING_DATA[pro];
+          const appt = d.slots[t];
+          return `<div class="plan-cell">
+            ${appt
+              ? `<div class="appt" style="background:${d.bg};color:${d.fg}">
+                  <div class="appt-client">${appt.c}</div>
+                  <div class="appt-svc">${appt.s}</div>
+                </div>`
+              : ''}
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+  }
+
+  function renderClientes() {
+    document.getElementById('clientes-list').innerHTML = CLIENTES.map(c => `
+      <div class="cliente-item">
+        <div class="cl-av">${initials(c.name)}</div>
+        <div class="cl-info">
+          <div class="cl-name">${c.name}</div>
+          <div class="cl-meta">${c.meta}</div>
+        </div>
+        <span class="cl-rdvs">${c.rdvs}</span>
+        <span class="cl-total">${c.total}</span>
+      </div>`).join('');
+  }
+
+  function cancelRdv(idx) {
+    if(confirm('Annuler le RDV de ' + RDV[idx].name + ' ?')) {
+      RDV[idx].status = 'cancelled';
+      renderRdvList('ov-rdv-list', RDV);
+      renderRdvList('rdv-list-full', RDV);
+    }
+  }
+
+  function alertRappel(name) {
+    alert('Rappel envoyé à ' + name + ' ✓');
+  }
+
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function changeWeek(dir) {
+    const lbl = document.getElementById('week-label');
+    lbl.textContent = dir > 0 ? '14 – 20 avril 2026' : '7 – 13 avril 2026';
+  }
+
+  function initApp() {
+    renderRdvList('ov-rdv-list', RDV);
+    renderRdvList('rdv-list-full', RDV);
+    renderRappels('ov-rappels', 4);
+    renderRappels('rappels-full', null);
+    renderDispo();
+    renderPlanning();
+    renderClientes();
+  }
+
+  // Auto-init si déjà connecté
+  if (sessionStorage.getItem('se_admin') === '1') initApp();
+</script>
+</body>
+</html>
