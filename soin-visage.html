@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soin du visage — Studio Élite</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --text:#1a1a1a;--muted:#6b6b6b;--border:#e5e5e5;--surface:#f5f5f5;--white:#ffffff;--green:#27500A;--green-bg:#EAF3DE;--green-mid:#639922;--radius:12px; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--text);background:var(--white);line-height:1.6; }
+    a { text-decoration:none;color:inherit; }
+
+    nav { display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid var(--border);background:var(--white);position:sticky;top:0;z-index:100; }
+    .nav-logo { font-size:18px;font-weight:600; }
+    .back-link { font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;transition:color .15s; }
+    .back-link:hover { color:var(--text); }
+    .nav-cta { font-size:14px;font-weight:500;padding:9px 20px;background:var(--text);color:var(--white);border:none;border-radius:8px;cursor:pointer;transition:opacity .15s; }
+    .nav-cta:hover { opacity:.82; }
+
+    .hero-band { background:var(--surface);border-bottom:1px solid var(--border);padding:52px 40px 44px; }
+    .hero-inner { max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start; }
+    .breadcrumb { font-size:13px;color:var(--muted);margin-bottom:14px; }
+    .breadcrumb span { color:var(--text); }
+    h1 { font-size:34px;font-weight:600;line-height:1.2;margin-bottom:14px;letter-spacing:-.3px; }
+    .tagline { font-size:16px;color:var(--muted);line-height:1.75;margin-bottom:26px; }
+    .meta-row { display:flex;gap:12px;flex-wrap:wrap; }
+    .meta-chip { display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:6px 13px;border:1px solid var(--border);border-radius:20px;background:var(--white); }
+    .meta-chip svg { width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round; }
+
+    .price-card { background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:26px; }
+    .price-label { font-size:12px;color:var(--muted);margin-bottom:4px; }
+    .price-amount { font-size:38px;font-weight:600;margin-bottom:4px; }
+    .price-note { font-size:12px;color:var(--muted);margin-bottom:22px; }
+    .cta-main { width:100%;padding:14px;font-size:15px;font-weight:500;background:var(--text);color:var(--white);border:none;border-radius:8px;cursor:pointer;font-family:inherit;transition:opacity .15s;margin-bottom:10px;display:block;text-align:center; }
+    .cta-main:hover { opacity:.82; }
+    .cta-sec { width:100%;padding:14px;font-size:14px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:inherit;transition:background .15s;display:block;text-align:center; }
+    .cta-sec:hover { background:var(--surface); }
+    .reassurance { margin-top:18px;display:flex;flex-direction:column;gap:9px; }
+    .reassurance-item { display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted); }
+    .check { width:14px;height:14px;stroke:var(--green-mid);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0; }
+
+    .content { max-width:900px;margin:0 auto;padding:52px 40px; }
+    .two-col { display:grid;grid-template-columns:1fr 1fr;gap:52px; }
+    .section-title { font-size:12px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:20px; }
+    .description { font-size:15px;color:var(--text);line-height:1.8;margin-bottom:20px; }
+
+    .options-grid { display:flex;flex-direction:column;gap:10px; }
+    .option-card { display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .15s; }
+    .option-card:hover { border-color:var(--muted); }
+    .option-card.selected { border-color:var(--text);border-width:1.5px; }
+    .option-left { display:flex;align-items:center;gap:12px; }
+    .option-dot { width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .option-card.selected .option-dot { border-color:var(--text);background:var(--text); }
+    .option-card.selected .option-dot::after { content:'';width:6px;height:6px;border-radius:50%;background:var(--white); }
+    .option-name { font-size:14px;font-weight:500; }
+    .option-desc { font-size:12px;color:var(--muted); }
+    .option-price { font-size:14px;font-weight:500; }
+
+    .steps-list { display:flex;flex-direction:column;gap:0; }
+    .step-item { display:flex;gap:16px;padding-bottom:24px;position:relative; }
+    .step-item:not(:last-child)::before { content:'';position:absolute;left:11px;top:26px;bottom:0;width:1px;background:var(--border); }
+    .step-num { width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--muted);flex-shrink:0; }
+    .step-name { font-size:14px;font-weight:500;margin-bottom:3px; }
+    .step-detail { font-size:13px;color:var(--muted);line-height:1.6; }
+
+    .divider { height:1px;background:var(--border);margin:0 40px; }
+
+    .team-strip { padding:44px 40px;max-width:900px;margin:0 auto; }
+    .team-row { display:flex;gap:12px;margin-top:20px;flex-wrap:wrap; }
+    .team-pill { display:flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid var(--border);border-radius:40px;cursor:pointer;transition:border-color .15s; }
+    .team-pill:hover { border-color:var(--muted); }
+    .team-pill.active { border-color:var(--text);border-width:1.5px; }
+    .pill-avatar { width:28px;height:28px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--muted); }
+    .pill-name { font-size:13px;font-weight:500; }
+    .pill-spec { font-size:11px;color:var(--muted); }
+
+    .avis-section { padding:44px 40px;background:var(--surface);border-top:1px solid var(--border); }
+    .avis-inner { max-width:900px;margin:0 auto; }
+    .avis-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px; }
+    .avis-card { background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px; }
+    .stars { display:flex;gap:2px;margin-bottom:10px; }
+    .star { width:13px;height:13px;fill:#BA7517; }
+    .avis-text { font-size:13px;color:var(--text);line-height:1.65;margin-bottom:10px; }
+    .avis-author { font-size:12px;color:var(--muted); }
+
+    footer { padding:28px 40px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px; }
+    .footer-logo { font-size:15px;font-weight:600; }
+    .footer-links { display:flex;gap:22px;list-style:none; }
+    .footer-links a { font-size:13px;color:var(--muted); }
+    .footer-links a:hover { color:var(--text); }
+
+    @media(max-width:640px) {
+      nav { padding:14px 20px; }
+      .hero-band { padding:36px 20px 32px; }
+      .hero-inner { grid-template-columns:1fr;gap:28px; }
+      .content { padding:36px 20px; }
+      .two-col { grid-template-columns:1fr;gap:36px; }
+      .team-strip,.avis-section { padding:36px 20px; }
+      footer { padding:20px;flex-direction:column;align-items:flex-start; }
+      .divider { margin:0 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span class="nav-logo">Studio Élite</span>
+    <a class="back-link" href="index.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Retour aux services
+    </a>
+    <button class="nav-cta" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Réserver</button>
+  </nav>
+
+  <div class="hero-band">
+    <div class="hero-inner">
+      <div>
+        <div class="breadcrumb"><a href="index.html">Accueil</a> › <a href="index.html#services">Services</a> › <span>Soin du visage</span></div>
+        <h1>Soin du visage</h1>
+        <p class="tagline">Nettoyage en profondeur, hydratation intense et éclat naturel — un moment de détente pour votre peau et votre esprit.</p>
+        <div class="meta-row">
+          <div class="meta-chip">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            60 min
+          </div>
+          <div class="meta-chip">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Sophie M.
+          </div>
+          <div class="meta-chip">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            4.9 / 5
+          </div>
+        </div>
+      </div>
+      <div class="price-card" id="booking">
+        <div class="price-label">À partir de</div>
+        <div class="price-amount" id="displayed-price">65 $</div>
+        <div class="price-note">Selon la formule choisie</div>
+        <a class="cta-main" href="reservation.html">Réserver ce soin</a>
+        <div class="reassurance">
+          <div class="reassurance-item"><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Confirmation immédiate par email</div>
+          <div class="reassurance-item"><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Annulation gratuite 24h à l'avance</div>
+          <div class="reassurance-item"><svg class="check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Produits sans agents nocifs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="two-col">
+      <div>
+        <div class="section-title">Description</div>
+        <p class="description">Notre soin du visage est une expérience complète pensée pour révéler l'éclat naturel de votre peau. Nous utilisons des produits haut de gamme adaptés à votre type de peau, sans parabènes ni sulfates.</p>
+        <p class="description">Chaque soin est personnalisé selon les besoins de votre peau ce jour-là — hydratation, anti-âge, éclat ou purifiant.</p>
+
+        <div class="section-title" style="margin-top:32px">Choisir votre formule</div>
+        <div class="options-grid" id="options">
+          <div class="option-card selected" data-price="65 $" onclick="selectOption(this)">
+            <div class="option-left">
+              <div class="option-dot"></div>
+              <div><div class="option-name">Soin express</div><div class="option-desc">Nettoyage + hydratation essentielle</div></div>
+            </div>
+            <div class="option-price">65 $</div>
+          </div>
+          <div class="option-card" data-price="85 $" onclick="selectOption(this)">
+            <div class="option-left">
+              <div class="option-dot"></div>
+              <div><div class="option-name">Soin complet</div><div class="option-desc">Nettoyage + gommage + masque + sérum</div></div>
+            </div>
+            <div class="option-price">85 $</div>
+          </div>
+          <div class="option-card" data-price="110 $" onclick="selectOption(this)">
+            <div class="option-left">
+              <div class="option-dot"></div>
+              <div><div class="option-name">Soin prestige</div><div class="option-desc">Protocole anti-âge + massage visage + collagène</div></div>
+            </div>
+            <div class="option-price">110 $</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Déroulement du soin</div>
+        <div class="steps-list">
+          <div class="step-item"><div class="step-num">1</div><div><div class="step-name">Diagnostic personnalisé</div><div class="step-detail">On analyse votre peau et on adapte le protocole à vos besoins du moment.</div></div></div>
+          <div class="step-item"><div class="step-num">2</div><div><div class="step-name">Démaquillage & nettoyage</div><div class="step-detail">Double nettoyage en douceur pour préparer la peau à recevoir les soins actifs.</div></div></div>
+          <div class="step-item"><div class="step-num">3</div><div><div class="step-name">Exfoliation & vapeur</div><div class="step-detail">Gommage enzymatique et vapeur pour ouvrir les pores et éliminer les impuretés.</div></div></div>
+          <div class="step-item"><div class="step-num">4</div><div><div class="step-name">Soin actif & masque</div><div class="step-detail">Application des actifs ciblés, masque personnalisé, massage du décolleté.</div></div></div>
+          <div class="step-item"><div class="step-num">5</div><div><div class="step-name">Finalisation</div><div class="step-detail">Sérum, crème hydratante et SPF. Conseils personnalisés pour prolonger le soin chez vous.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="team-strip">
+    <div class="section-title">Choisir votre prestataire</div>
+    <div class="team-row">
+      <div class="team-pill active" onclick="selectPro(this)"><div class="pill-avatar">SM</div><div><div class="pill-name">Sophie M.</div><div class="pill-spec">Soins visage · Anti-âge</div></div></div>
+      <div class="team-pill" onclick="selectPro(this)"><div class="pill-avatar">—</div><div><div class="pill-name">Pas de préférence</div><div class="pill-spec">Premier créneau dispo</div></div></div>
+    </div>
+  </div>
+
+  <div class="avis-section">
+    <div class="avis-inner">
+      <div class="section-title">Avis clientes</div>
+      <div class="avis-grid">
+        <div class="avis-card">
+          <div class="stars"><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="avis-text">« Ma peau n'a jamais été aussi lumineuse. Sophie est une vraie professionnelle, elle a su cibler exactement mes problèmes. »</div>
+          <div class="avis-author">Nadia K. · il y a 1 semaine</div>
+        </div>
+        <div class="avis-card">
+          <div class="stars"><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="avis-text">« Le soin prestige est un must absolu. Le massage du visage seul vaut le déplacement. Je repars zen à chaque fois. »</div>
+          <div class="avis-author">Inès B. · il y a 3 semaines</div>
+        </div>
+        <div class="avis-card">
+          <div class="stars"><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="avis-text">« Ambiance superbe, Sophie prend le temps d'expliquer chaque étape. Je suis venue avec de l'acné et suis repartie avec des conseils ultra précis. »</div>
+          <div class="avis-author">Camille R. · il y a 1 mois</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">Studio Élite</span>
+    <ul class="footer-links">
+      <li><a href="https://instagram.com" target="_blank">Instagram</a></li>
+      <li><a href="https://wa.me/" target="_blank">WhatsApp</a></li>
+      <li><a href="mailto:bonjour@studioelite.com">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script>
+    function selectOption(el){
+      document.querySelectorAll('.option-card').forEach(c=>c.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('displayed-price').textContent=el.dataset.price;
+    }
+    function selectPro(el){
+      document.querySelectorAll('.team-pill').forEach(p=>p.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
